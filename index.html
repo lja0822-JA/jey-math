@@ -159,6 +159,9 @@ h1 span{color:var(--sun)}
 .face{position:relative}
 .hat{position:absolute;left:50%;top:-.42em;transform:translateX(-50%);font-size:.62em;font-style:normal}
 .menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.names{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:10px;font-size:.95rem}
+.names button{background:var(--glass);border:1px solid var(--gline);border-radius:999px;padding:6px 14px;font-size:1rem}
+.names button.on{background:#ffd54a;color:#3a2a00;border-color:#ffd54a;font-weight:700}
 .menu button{background:var(--glass);border:1px solid var(--gline);border-radius:18px;padding:12px 4px;font-size:1.05rem;white-space:nowrap}
 .mis{display:flex;flex-direction:column;gap:8px}
 .mi{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;font-size:1rem}
@@ -193,10 +196,11 @@ h1 span{color:var(--sun)}
 <main>
   <section id="home">
     <header class="head">
-      <div><button class="me" id="meAv" aria-label="캐릭터 꾸미기"></button><div><h1><span>제이</span>의 숫자 로켓</h1><p class="sub">은하를 골라 계산 우주 여행을 떠나요!</p></div></div>
+      <div><button class="me" id="meAv" aria-label="캐릭터 꾸미기"></button><div><h1><span id="nm">제이</span>의 숫자 로켓</h1><p class="sub">은하를 골라 계산 우주 여행을 떠나요!</p></div></div>
       <div class="coins" id="coins" aria-label="모은 별">⭐ 0</div>
     </header>
     <div class="menu"><button id="toDress">👗 꾸미기</button><button id="toShop">🛒 상점</button><button id="toBook">📒 도감</button></div>
+    <div class="names" id="names" role="group" aria-label="누가 할까요?"></div>
     <div class="glass">
       <div class="label">🎯 오늘의 미션 <small style="font-family:var(--body);font-size:.8rem">하나 할 때마다 ⭐+3과 옷 조각, 다 하면 스티커!</small></div>
       <div class="mis" id="mis"></div>
@@ -269,7 +273,10 @@ h1 span{color:var(--sun)}
 <div class="toast off" id="toast" role="status"></div>
 
 <script>
-const NAME = "제이";              // 이름을 바꾸려면 여기만 고치면 돼요
+const NAMES=["제이","시윤","하윤","주한"];   // 이름을 더하려면 여기에 넣어요
+const NAME=(()=>{let n;try{n=JSON.parse(localStorage.getItem("name"))}catch{}return NAMES.includes(n)?n:NAMES[0]})();
+// Korean particles: names ending in a final consonant take 아/이 (시윤아, 시윤이가), others 야/- (제이야, 제이가)
+const HAS_FINAL=(NAME.charCodeAt(NAME.length-1)-44032)%28>0, NY=NAME+(HAS_FINAL?"아":"야"), NI=NAME+(HAS_FINAL?"이":"");
 const PER = 10, PASS = 8, METEOR_SEC = 60;
 
 const GAL = [
@@ -292,17 +299,17 @@ const MODES = [
 // ---------- 칭찬·응원 멘트: 친구(뿅이) + 어른(우주 대장님) ----------
 const SAY = {
   friend:{
-    praise:[`우와, ${NAME} 너 멋지다!`,`${NAME}야, 너 진짜 천재야!`,`대박! ${NAME} 최고 최고!`,`히히, ${NAME} 덕분에 로켓이 슝 날아가!`,
-      `${NAME}야, 나도 너처럼 잘하고 싶어!`,`와아, ${NAME} 머리가 반짝반짝 빛나!`,`${NAME} 짱이다! 하이파이브!`,`우와, 벌써 맞혔어? ${NAME} 엄청 빠르다!`,
-      `${NAME}야, 너랑 우주 여행해서 너무 신나!`,`딩동댕! ${NAME} 멋쟁이!`,`우와아, ${NAME} 계산 마법사다!`,`${NAME}야, 나 감동했어!`],
-    cheer:[`괜찮아 ${NAME}야, 나도 가끔 틀려!`,`${NAME}야, 한 번만 더 해 보자! 할 수 있어!`,`앗, 아깝다! ${NAME} 거의 다 왔어!`,
-      `${NAME}야 힘내! 내가 옆에서 응원할게!`,`천천히 해도 돼, ${NAME}야!`,`괜찮아 괜찮아, ${NAME}는 금방 맞힐 거야!`],
+    praise:[`우와, ${NAME} 너 멋지다!`,`${NY}, 너 진짜 천재야!`,`대박! ${NAME} 최고 최고!`,`히히, ${NAME} 덕분에 로켓이 슝 날아가!`,
+      `${NY}, 나도 너처럼 잘하고 싶어!`,`와아, ${NAME} 머리가 반짝반짝 빛나!`,`${NAME} 짱이다! 하이파이브!`,`우와, 벌써 맞혔어? ${NAME} 엄청 빠르다!`,
+      `${NY}, 너랑 우주 여행해서 너무 신나!`,`딩동댕! ${NAME} 멋쟁이!`,`우와아, ${NAME} 계산 마법사다!`,`${NY}, 나 감동했어!`],
+    cheer:[`괜찮아 ${NY}, 나도 가끔 틀려!`,`${NY}, 한 번만 더 해 보자! 할 수 있어!`,`앗, 아깝다! ${NAME} 거의 다 왔어!`,
+      `${NY} 힘내! 내가 옆에서 응원할게!`,`천천히 해도 돼, ${NY}!`,`괜찮아 괜찮아, ${NI}는 금방 맞힐 거야!`],
   },
   boss:{
     praise:[`${NAME}, 정말 잘했어요. 차근차근 생각한 게 멋져요.`,`훌륭해요, ${NAME}! 계산 실력이 쑥쑥 자라고 있네요.`,
-      `${NAME}가 집중하는 모습이 정말 멋져요.`,`정확해요! ${NAME}는 끝까지 생각하는 힘이 있어요.`,`좋아요 ${NAME}, 이 문제를 스스로 해냈네요!`,
+      `${NI}가 집중하는 모습이 정말 멋져요.`,`정확해요! ${NI}는 끝까지 생각하는 힘이 있어요.`,`좋아요 ${NAME}, 이 문제를 스스로 해냈네요!`,
       `${NAME}, 정말 자랑스러워요!`,`멋져요, ${NAME}! 우주 대장님이 박수 쳐 줄게요.`],
-    cheer:[`괜찮아요, ${NAME}. 틀리면서 배우는 거예요.`,`${NAME}, 숫자를 하나씩 다시 살펴볼까요?`,`실수해도 괜찮아요. ${NAME}는 다시 해낼 수 있어요.`,
+    cheer:[`괜찮아요, ${NAME}. 틀리면서 배우는 거예요.`,`${NAME}, 숫자를 하나씩 다시 살펴볼까요?`,`실수해도 괜찮아요. ${NI}는 다시 해낼 수 있어요.`,
       `${NAME}, 천천히 한 번 더 생각해 봐요.`,`좋은 도전이었어요, ${NAME}. 한 번 더 해 볼까요?`],
   },
 };
@@ -323,7 +330,7 @@ const MISSIONS={c10:{txt:"문제 10개 맞히기",k:"correct",n:10},c20:{txt:"�
 const BOSS_HP=3, BOSS_TRIES=5;   // 보스: 기회 5번 중 3번 맞히면 승리 (멘트의 "다섯 번·세 번"도 함께 고칠 것)
 const BOSS_SAY={intro:`크크크! 나는 외계인 보스다! ${NAME}, 기회는 다섯 번! 세 번 맞히면 날 이길 수 있지!`,
   taunt:["크크, 이번 문제는 더 어렵지?","으으, 아직 안 끝났다!","내 다음 문제를 받아라!"],
-  hit:{2:"💥 명중! 보스 체력이 두 개 남았어!",1:"💥 명중! 보스 체력이 한 개 남았어!"}, win:`💥 해냈다! ${NAME}가 외계인 보스를 물리쳤어!`};
+  hit:{2:"💥 명중! 보스 체력이 두 개 남았어!",1:"💥 명중! 보스 체력이 한 개 남았어!"}, win:`💥 해냈다! ${NI}가 외계인 보스를 물리쳤어!`};
 
 // ---------- utils ----------
 const R=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
@@ -459,7 +466,7 @@ function voiceFor(who){
 // 친구는 살짝 높고 경쾌하게, 대장님은 원래 목소리 그대로 차분하게 (높낮이를 크게 바꾸면 기계음처럼 무서워짐)
 // voice/vN.mp3 = ElevenLabs recording of VOICED[N] (order must match the generated files)
 const INTRO={type:"숫자판으로 답을 써서 로켓을 고쳐 줘!",balloon:"정답이 적힌 풍선을 터뜨려 줘!",ox:"내 말이 맞으면 O, 틀리면 X를 눌러 줘!",meteor:"60초 동안 별똥별을 많이 잡아 보자!"};
-const HELLO=`안녕 ${NAME}야! 나는 뿅이야!`, goLine=m=>`${NAME}야, 출발! ${INTRO[m]}`;
+const HELLO=`안녕 ${NY}! 나는 뿅이야!`, goLine=m=>`${NY}, 출발! ${INTRO[m]}`;
 const VOICED=[...SAY.friend.praise,...SAY.friend.cheer,...SAY.boss.praise,...SAY.boss.cheer,
   HELLO,...["type","balloon","ox","meteor"].map(goLine),
   BOSS_SAY.intro,...BOSS_SAY.taunt,BOSS_SAY.hit[2],BOSS_SAY.hit[1],BOSS_SAY.win];
@@ -476,7 +483,8 @@ function playClip(n,rate=1){
 function say(text,who="friend"){
   if(!voiceOn)return;
   try{clip?.stop()}catch{} window.speechSynthesis?.cancel();
-  const n=VOICED.indexOf(text);
+  // recordings say "제이", so other names use the device voice for lines with the name
+  const n=NAME===NAMES[0]||!text.includes(NAME)?VOICED.indexOf(text):-1;
   if(n>=0&&VOICE_B64[n]){Promise.resolve().then(()=>playClip(n,who==="boss"?1.08:who==="alien"?.9:1)).catch(()=>tts(text,who));return}
   tts(text,who);
 }
@@ -669,6 +677,10 @@ $("reset").onclick=e=>{const b=e.currentTarget;
     for(const [k,v] of Object.entries({best,recs,coins,owned,wear,stickers,day,look2:look,pieces}))store.set(k,v);delete b.dataset.sure;b.textContent="처음부터 다시";renderHome()}
   else{b.dataset.sure=1;b.textContent="기록을 모두 지울까요? 한 번 더 누르기"}};
 
+document.title=`${NAME}의 숫자 로켓`; $("nm").textContent=NAME;
+$("names").innerHTML="누가 할까요? "+NAMES.map(n=>`<button class="${n===NAME?"on":""}" aria-pressed="${n===NAME}">${n}</button>`).join("");
+$("names").onclick=e=>{const n=e.target.closest("button")?.textContent;if(n&&n!==NAME){localStorage.setItem("name",JSON.stringify(n));location.reload()}};
+
 // ---------- game ----------
 let game=null;
 function show(id){["home","game","result","shop","book","dress"].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0)}
@@ -682,7 +694,7 @@ function startGame(){
   if(game.mode==="meteor")game.timer=setInterval(()=>{game.left--;renderHud();if(game.left<=0)finish()},1000);
   next();
   // bubble names the planet; voice uses the recorded per-mode line
-  talk("friend",`${NAME}야, ${ro(pl[0])} 출발! ${INTRO[game.mode]}`,false);
+  talk("friend",`${NY}, ${ro(pl[0])} 출발! ${INTRO[game.mode]}`,false);
   say(goLine(game.mode),"friend");
 }
 $("start").onclick=startGame;
@@ -697,7 +709,7 @@ function next(){
   if(game.mode==="balloon"||game.mode==="meteor") game.opts=shuffle([p.fields,...variants(p,game.mode==="balloon"?3:2)]);
   if(game.mode==="ox"){game.oxTrue=Math.random()<.5;game.oxVals=game.oxTrue?p.fields:variants(p,1)[0]}
   if(game.boss){if(game.i>PER)talk("alien",pick(BOSS_SAY.taunt))}
-  else if(game.i>0||game.mode==="meteor"&&game.count>0) talk("friend",game.mode==="ox"?`뿅이 생각엔 이게 답이야. 맞을까?`:pick([`다음 문제! ${NAME}야, 가 보자!`,`이번 문제도 ${NAME}는 할 수 있어!`,`좋아, 다음 문제야!`]),false);
+  else if(game.i>0||game.mode==="meteor"&&game.count>0) talk("friend",game.mode==="ox"?`뿅이 생각엔 이게 답이야. 맞을까?`:pick([`다음 문제! ${NY}, 가 보자!`,`이번 문제도 ${NI}는 할 수 있어!`,`좋아, 다음 문제야!`]),false);
   render();
 }
 function renderHud(){
@@ -785,7 +797,7 @@ function wrong(){
   game.lock=true; game.res[game.i]=false;
   render();
   const ans=p.say(p.fields);
-  const text=game.mode==="ox"?(game.oxTrue?`이번엔 뿅이 말이 맞았어! 정답은 ${ans}. 괜찮아 ${NAME}야!`:`앗, 뿅이가 틀렸었어. 진짜 정답은 ${ans}! 다음엔 ${NAME}가 꼭 찾아낼 거야!`)
+  const text=game.mode==="ox"?(game.oxTrue?`이번엔 뿅이 말이 맞았어! 정답은 ${ans}. 괜찮아 ${NY}!`:`앗, 뿅이가 틀렸었어. 진짜 정답은 ${ans}! 다음엔 ${NI}가 꼭 찾아낼 거야!`)
     :game.boss?`보스가 피했어! 정답은 ${ans}. 다음 문제로 다시 공격하자!`
     :game.mode==="meteor"?`정답은 ${ans}! 괜찮아, 다음 별똥별!`
     :`정답은 ${ans}! 괜찮아요, ${NAME}. 다음 문제는 꼭 맞힐 거예요.`;
