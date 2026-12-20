@@ -32,6 +32,19 @@ LOOKS = {
   "pirate": "She wears a cute pirate outfit: a red and white striped shirt, a dark vest, a black tricorn pirate hat with a gold star, a toy wooden sword, brown boots.",
   "knight": "She wears shiny silver toy knight armor over a blue tunic with a gold star emblem, and holds a round toy shield. No helmet.",
 }
+# Boy version (prefix b_): python3 gen.py boy-base | python3 gen.py boy [id ...]
+BOY_KID = "A cute 7-year-old Korean boy named Juhan with short fluffy dark brown hair and soft bangs. "
+BOY_OVERRIDE = {
+  "princess":"He wears a pastel lavender and navy prince outfit with gold buttons, a short sky-blue cape, a small golden crown, and white boots.",
+  "fairy":  "He wears a pastel sky-blue fairy tunic with shorts, small translucent glittering butterfly wings on his back, and holds a little star magic wand.",
+  "idol":   "He wears a sparkly pastel blue and silver stage idol jacket over a white t-shirt, white pants, white sneakers, and holds a star-shaped microphone.",
+  "hanbok": "He wears a traditional Korean boys' hanbok: a pastel blue jeogori jacket with rainbow striped saekdong sleeves, a navy vest, loose light gray baji pants, a small bokgeon hat.",
+  "swim":   "He wears pastel blue swim shorts with a short-sleeve rash guard top, a yellow duck-shaped swim ring around his waist, sandals, and sunglasses on his head.",
+  "mermaid":"He wears a merman prince costume: a pastel aqua t-shirt-style top with small shell decorations, a shimmering aqua fish-tail with a fin at the hem, a small coral crown.",
+}
+def boy_text(k):
+    if k in BOY_OVERRIDE: return BOY_OVERRIDE[k]
+    return LOOKS[k].replace("She ", "He ").replace("her ", "his ").replace("buns hidden", "hair hidden").replace(", buns hidden under it", "")
 def save(name, res): (raw / f"{name}.png").write_bytes(base64.b64decode(res.data[0].b64_json)); print("saved", name, flush=True)
 def base():
     save("astro", client.images.generate(model="gpt-image-2", prompt=STYLE + " " + KID + LOOKS["astro"], size="1024x1536", quality="high"))
@@ -40,7 +53,21 @@ def variant(k):
          "lighting, pose, framing and size. Only change her outfit. " + LOOKS[k] + " " + STYLE)
     with open(raw / "astro.png", "rb") as f:
         save(k, client.images.edit(model="gpt-image-2", image=f, prompt=p, size="1024x1536", quality="high"))
-if sys.argv[1] == "base": base()
+def boy_base():
+    save("b_astro", client.images.generate(model="gpt-image-2", prompt=STYLE + " " + BOY_KID + boy_text("astro"), size="1024x1536", quality="high"))
+def boy_variant(k):
+    p = ("Keep exactly the same character as the reference image: same face, eyes, hair color, hairstyle, body proportions, 3D toy render style, "
+         "lighting, pose, framing and size. Only change his outfit. " + boy_text(k) + " " + STYLE)
+    with open(raw / "b_astro.png", "rb") as f:
+        save("b_" + k, client.images.edit(model="gpt-image-2", image=f, prompt=p, size="1024x1536", quality="high"))
+if sys.argv[1] == "boy-base": boy_base()
+elif sys.argv[1] == "boy":
+    ks = sys.argv[2:] or [k for k in LOOKS if k != "astro"]
+    with cf.ThreadPoolExecutor(5) as ex:
+        futs = {ex.submit(boy_variant, k): k for k in ks}
+        for f in cf.as_completed(futs):
+            if f.exception(): print("FAIL", futs[f], f.exception(), flush=True)
+elif sys.argv[1] == "base": base()
 else:
     ks = sys.argv[2:] or [k for k in LOOKS if k != "astro"]
     with cf.ThreadPoolExecutor(5) as ex:
