@@ -336,7 +336,9 @@ const BOSS_SAY={intro:`크크크! 나는 외계인 보스다! ${NAME}, 기회는
 const R=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+// each child keeps their own stars/outfits; 제이 keeps the original unprefixed keys so existing progress stays
+const key=k=>NAME===NAMES[0]?k:`${NAME}:${k}`;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(key(k)))??d}catch{return d}},set(k,v){try{localStorage.setItem(key(k),JSON.stringify(v))}catch{}}};
 const $=id=>document.getElementById(id);
 const T=t=>`${Math.floor(t/10)}.${t%10}`;                       // 소수 한 자리: 정수(0.1 단위) → "2.7"
 const fracH=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
